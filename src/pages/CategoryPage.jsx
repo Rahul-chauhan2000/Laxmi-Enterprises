@@ -60,10 +60,10 @@ const CategoryPage = () => {
                 
                 <div className="px-8 pb-8">
                   <Link 
-                    to="/#contact" 
+                    to={service.link ? service.link : "/#contact"} 
                     className="flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all"
                   >
-                    Get a Quote <ChevronRight size={18} />
+                    {service.link ? "Open Generator" : "Get a Quote"} <ChevronRight size={18} />
                   </Link>
                 </div>
               </motion.div>

@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import Home from './pages/Home';
 import CategoryPage from './pages/CategoryPage';
+import IdCardPage from './pages/IdCardPage';
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/category/:categoryName" element={<CategoryPage />} />
+            <Route path="/id-card-generator" element={<IdCardPage />} />
           </Routes>
         </main>
         <Footer />

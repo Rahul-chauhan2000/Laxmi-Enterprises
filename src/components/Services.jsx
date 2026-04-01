@@ -5,6 +5,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { services, categories } from '../data/servicesData.jsx';
 
 const ServiceCard = ({ service, index }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (service.link) {
+      navigate(service.link);
+    } else {
+      navigate(`/category/${service.category.toLowerCase()}`);
+    }
+  };
+
   return (
     <motion.div
       layout
@@ -13,7 +23,8 @@ const ServiceCard = ({ service, index }) => {
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ duration: 0.4 }}
       whileHover={{ y: -10 }}
-      className="glass-card rounded-[20px] overflow-hidden group h-full flex flex-col"
+      className="glass-card rounded-[20px] overflow-hidden group h-full flex flex-col cursor-pointer"
+      onClick={handleClick}
     >
       <div className="relative h-48 overflow-hidden">
         <img 
@@ -32,7 +43,7 @@ const ServiceCard = ({ service, index }) => {
           <div className="text-primary">{service.icon}</div>
         </div>
         <Link 
-          to={`/category/${service.category.toLowerCase()}`}
+          to={service.link ? service.link : `/category/${service.category.toLowerCase()}`}
           className="block text-xs font-bold text-primary uppercase tracking-widest mb-2 hover:underline"
         >
           {service.category}
@@ -46,12 +57,9 @@ const ServiceCard = ({ service, index }) => {
       </div>
       
       <div className="px-8 pb-8">
-        <a 
-          href="#contact" 
-          className="flex items-center gap-2 text-primary font-semibold text-sm group-hover:gap-3 transition-all duration-300"
-        >
-          Enquire Now <ChevronRight size={16} />
-        </a>
+        <div className="flex items-center gap-2 text-primary font-semibold text-sm group-hover:gap-3 transition-all duration-300">
+          {service.link ? 'View Details' : 'Enquire Now'} <ChevronRight size={16} />
+        </div>
       </div>
     </motion.div>
   );

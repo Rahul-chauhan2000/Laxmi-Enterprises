@@ -25,12 +25,14 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Home', href: '/' },
+    { name: 'ID Card', href: '/id-card-generator', isLink: true },
     { name: 'About', href: '/#about' },
     { name: 'Why Us', href: '/#why-us' },
     { name: 'Contact', href: '/#contact' },
   ];
 
-  const handleLinkClick = (e, href) => {
+  const handleLinkClick = (e, href, isLink) => {
+    if (isLink) return;
     if (href.startsWith('/#')) {
       const id = href.replace('/#', '');
       const element = document.getElementById(id);
@@ -76,14 +78,24 @@ const Navbar = () => {
             </div>
 
             {navLinks.slice(1).map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
-              >
-                {link.name}
-              </a>
+              link.isLink ? (
+                <Link
+                  key={link.name}
+                  to={link.href}
+                  className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
+                >
+                  {link.name}
+                </Link>
+              ) : (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={(e) => handleLinkClick(e, link.href)}
+                  className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
+                >
+                  {link.name}
+                </a>
+              )
             ))}
             
             <a href="tel:9540205012" className="btn-primary flex items-center gap-2 text-sm">
@@ -128,14 +140,25 @@ const Navbar = () => {
           </div>
 
           {navLinks.slice(1).map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={(e) => handleLinkClick(e, link.href)}
-              className="text-gray-700 font-bold py-2 border-b border-gray-50"
-            >
-              {link.name}
-            </a>
+            link.isLink ? (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={() => setIsOpen(false)}
+                className="text-gray-700 font-bold py-2 border-b border-gray-50"
+              >
+                {link.name}
+              </Link>
+            ) : (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleLinkClick(e, link.href)}
+                className="text-gray-700 font-bold py-2 border-b border-gray-50"
+              >
+                {link.name}
+              </a>
+            )
           ))}
           <a href="tel:9540205012" className="flex items-center gap-2 text-primary font-bold py-2">
             <Phone size={20} /> Call Now

@@ -54,6 +54,14 @@ export const services = [
     image: 'https://images.unsplash.com/photo-1555244162-803834f70033?q=80&w=2070&auto=format&fit=crop',
     category: 'Events'
   },
+  {
+    title: 'ID Card Printing',
+    description: 'Generate and customize student ID cards with live preview and download options.',
+    icon: <Printer size={32} />,
+    image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop',
+    category: 'Printing',
+    link: '/id-card-generator'
+  },
 ];
 
 export const categories = ['Education', 'Printing', 'Digital', 'Events', 'Retail'];
