@@ -3,12 +3,20 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { services } from '../data/servicesData.jsx';
+import { useAuth } from '../contexts/AuthContext';
 
 const CategoryPage = () => {
   const { categoryName } = useParams();
+  const { isAuthenticated } = useAuth();
   
   const filteredServices = services.filter(
-    (service) => service.category.toLowerCase() === categoryName.toLowerCase()
+    (service) => {
+      // Hide ID Card Printing from non-authenticated users
+      if (service.link === '/id-card-generator' && !isAuthenticated) {
+        return false;
+      }
+      return service.category.toLowerCase() === categoryName.toLowerCase();
+    }
   );
 
   return (

@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Phone, ChevronDown, MessageCircle } from 'lucide-react';
+import { Menu, X, Phone, ChevronDown, LayoutDashboard, LogOut } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { categories } from '../data/servicesData.jsx';
+import { useAuth } from '../contexts/AuthContext';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const location = useLocation();
+  const { isAuthenticated, logout, user } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      // setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -19,20 +20,20 @@ const Navbar = () => {
 
   // Close mobile menu and dropdown on navigation
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsOpen(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsServicesOpen(false);
   }, [location.pathname]);
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'ID Card', href: '/id-card-generator', isLink: true },
     { name: 'About', href: '/#about' },
     { name: 'Why Us', href: '/#why-us' },
     { name: 'Contact', href: '/#contact' },
   ];
 
-  const handleLinkClick = (e, href, isLink) => {
-    if (isLink) return;
+  const handleLinkClick = (e, href) => {
     if (href.startsWith('/#')) {
       const id = href.replace('/#', '');
       const element = document.getElementById(id);
@@ -78,29 +79,49 @@ const Navbar = () => {
             </div>
 
             {navLinks.slice(1).map((link) => (
-              link.isLink ? (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
-                >
-                  {link.name}
-                </Link>
-              ) : (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
-                >
-                  {link.name}
-                </a>
-              )
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={(e) => handleLinkClick(e, link.href)}
+                className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-semibold transition-colors"
+              >
+                {link.name}
+              </a>
             ))}
             
-            <a href="tel:9540205012" className="btn-primary flex items-center gap-2 text-sm">
-              <Phone size={16} /> Call Now
-            </a>
+            <div className="flex items-center gap-4">
+              {isAuthenticated ? (
+                <div className="flex items-center gap-4">
+                  <Link 
+                    to="/dashboard" 
+                    className="flex items-center gap-2 text-primary font-semibold hover:text-blue-700 transition-colors"
+                  >
+                    <LayoutDashboard size={18} />
+                    <span>Dashboard</span>
+                  </Link>
+                  <button 
+                    onClick={logout}
+                    className="flex items-center gap-2 text-red-600 font-semibold hover:text-red-700 transition-colors"
+                  >
+                    <LogOut size={18} />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <Link to="/login" className="text-gray-700 hover:text-primary px-3 py-2 text-sm font-bold transition-colors">
+                    Login
+                  </Link>
+                  <Link to="/signup" className="btn-primary text-sm px-6 py-2">
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+              
+              <a href="tel:9540205012" className="bg-secondary text-white p-2.5 rounded-full hover:bg-orange-600 transition-all hover:scale-110 shadow-lg group">
+                <Phone size={20} className="group-hover:rotate-12 transition-transform" />
+              </a>
+            </div>
           </div>
           
           <div className="md:hidden flex items-center">
@@ -140,29 +161,64 @@ const Navbar = () => {
           </div>
 
           {navLinks.slice(1).map((link) => (
-            link.isLink ? (
-              <Link
-                key={link.name}
-                to={link.href}
-                onClick={() => setIsOpen(false)}
-                className="text-gray-700 font-bold py-2 border-b border-gray-50"
-              >
-                {link.name}
-              </Link>
-            ) : (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-gray-700 font-bold py-2 border-b border-gray-50"
-              >
-                {link.name}
-              </a>
-            )
+            <a
+              key={link.name}
+              href={link.href}
+              onClick={(e) => handleLinkClick(e, link.href)}
+              className="text-gray-700 font-bold py-2 border-b border-gray-50"
+            >
+              {link.name}
+            </a>
           ))}
-          <a href="tel:9540205012" className="flex items-center gap-2 text-primary font-bold py-2">
-            <Phone size={20} /> Call Now
-          </a>
+          
+          <div className="pt-4 border-t border-gray-100 flex flex-col gap-4">
+            {isAuthenticated ? (
+              <>
+                <div className="flex items-center gap-3 px-2 py-1 bg-gray-50 rounded-lg">
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold uppercase">
+                    {user?.name?.charAt(0) || 'U'}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-gray-900">{user?.name}</p>
+                    {user?.role === 'admin' && (
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                        Laxmi Enterprises Owner
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <Link 
+                  to="/dashboard" 
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-2 text-primary font-bold py-2"
+                >
+                  <LayoutDashboard size={20} /> Dashboard
+                </Link>
+                <button 
+                  onClick={() => {
+                    logout();
+                    setIsOpen(false);
+                  }}
+                  className="flex items-center gap-2 text-red-600 font-bold py-2"
+                >
+                  <LogOut size={20} /> Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setIsOpen(false)} className="text-gray-700 font-bold py-2">
+                  Login
+                </Link>
+                <Link to="/signup" onClick={() => setIsOpen(false)} className="btn-primary text-center">
+                  Sign Up
+                </Link>
+              </>
+            )}
+            
+            <a href="tel:9540205012" className="flex items-center gap-2 text-secondary font-bold py-2">
+              <Phone size={20} /> Call Now
+            </a>
+          </div>
         </div>
       </div>
     </nav>

@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { services, categories } from '../data/servicesData.jsx';
+import { useAuth } from '../contexts/AuthContext';
 
-const ServiceCard = ({ service, index }) => {
+const ServiceCard = ({ service }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -68,10 +69,17 @@ const ServiceCard = ({ service, index }) => {
 const Services = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
-  const filteredServices = activeCategory === 'All' 
-    ? services 
-    : services.filter(service => service.category === activeCategory);
+  const filteredServices = services.filter(service => {
+    // Hide ID Card Printing from non-authenticated users
+    if (service.link === '/id-card-generator' && !isAuthenticated) {
+      return false;
+    }
+    
+    if (activeCategory === 'All') return true;
+    return service.category === activeCategory;
+  });
 
   const allCategories = ['All', ...categories];
 
@@ -125,7 +133,7 @@ const Services = () => {
         >
           <AnimatePresence mode='popLayout'>
             {filteredServices.map((service, index) => (
-              <ServiceCard key={service.title} service={service} index={index} />
+              <ServiceCard key={service.title} service={service} />
             ))}
           </AnimatePresence>
         </motion.div>
